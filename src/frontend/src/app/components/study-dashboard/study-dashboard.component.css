@@ -1,4 +1,5 @@
-/* Container framework layout definitions */
+/* src/frontend/src/app/components/study-dashboard/study-dashboard.component.css */
+
 .study-container {
   padding: 24px;
   font-family: 'Roboto', 'Segoe UI', sans-serif;
@@ -6,7 +7,6 @@
   min-height: 100vh;
 }
 
-/* Master header navigation layout classes */
 .study-header {
   border-radius: 6px;
   margin-bottom: 24px;
@@ -47,7 +47,7 @@
 }
 
 .nav-back-btn {
-  background: rgba(255, 255, 255, 0.2);
+  background: #475569;
   color: white;
   border: none;
   padding: 8px 14px;
@@ -58,10 +58,215 @@
 }
 
 .nav-back-btn:hover {
-  background: rgba(255, 255, 255, 0.3);
+  background: #334155;
 }
 
-/* Step 1: Ingestion workflow entry deck classes */
+/* Status banner */
+.telemetry-banner {
+  max-width: 900px;
+  margin: 0 auto 16px auto;
+  padding: 10px 16px;
+  background-color: #eff6ff;
+  border-left: 4px solid #3f51b5;
+  color: #1e3a8a;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Reusable compact buttons */
+.btn-primary-sm,
+.btn-secondary-sm,
+.btn-info-sm,
+.btn-danger-sm {
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: opacity 0.2s, background-color 0.2s;
+}
+
+.btn-primary-sm {
+  background-color: #3f51b5;
+  color: white;
+  border: none;
+}
+
+.btn-primary-sm:hover {
+  background-color: #303f9f;
+}
+
+.btn-secondary-sm {
+  background-color: #f1f5f9;
+  color: #1e293b;
+  border: 1px solid #cbd5e1;
+}
+
+.btn-secondary-sm:hover {
+  background-color: #e2e8f0;
+}
+
+.btn-secondary-sm.active-pin-filter {
+  background-color: #fef3c7;
+  border-color: #f59e0b;
+}
+
+.btn-info-sm {
+  background-color: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+}
+
+.btn-info-sm:hover {
+  background-color: #bae6fd;
+}
+
+.btn-danger-sm {
+  background-color: #fee2e2;
+  color: #9b1c1c;
+  border: 1px solid #fecaca;
+}
+
+.btn-danger-sm:hover {
+  background-color: #fecaca;
+}
+
+.btn-primary-sm:disabled,
+.btn-secondary-sm:disabled,
+.btn-info-sm:disabled,
+.btn-danger-sm:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.flex-grow {
+  flex: 1;
+}
+
+/* Explorer Deck */
+.explorer-wrapper-card {
+  max-width: 900px;
+  margin: 0 auto;
+  background: white;
+  padding: 24px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.explorer-header-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  border-bottom: 2px solid #f1f5f9;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+}
+
+.explorer-main-title {
+  margin: 0;
+  color: #1e293b;
+}
+
+.explorer-header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.explorer-subtitle {
+  color: #64748b;
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+
+.empty-state-box {
+  text-align: center;
+  padding: 30px;
+  color: #64748b;
+}
+
+.folder-group-box {
+  margin-bottom: 20px;
+}
+
+.folder-group-title {
+  background-color: #f1f5f9;
+  padding: 8px 12px;
+  margin: 0 0 10px 0;
+  border-radius: 4px;
+  color: #3f51b5;
+  letter-spacing: 0.5px;
+}
+
+.files-row-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding-left: 10px;
+}
+
+.explorer-file-card {
+  padding: 12px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.explorer-file-card.indexed-border {
+  border-left-color: #10b981;
+}
+
+.explorer-file-card.unindexed-border {
+  border-left-color: #f59e0b;
+}
+
+.file-card-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.file-card-title {
+  margin: 0 0 4px 0;
+  font-size: 14px;
+  color: #334155;
+}
+
+.file-card-filename {
+  font-size: 11px;
+  color: #64748b;
+  font-family: monospace;
+}
+
+.status-badge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.status-badge.indexed {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.status-badge.unindexed {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.file-card-actions {
+  display: flex;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid #f1f5f9;
+}
 .ingest-card {
   max-width: 600px;
   margin: 0 auto;
@@ -126,6 +331,7 @@
 }
 
 .action-submit-btn {
+  width: 100%;
   padding: 14px;
   background-color: #3f51b5;
   color: white;
@@ -149,7 +355,6 @@
   background-color: #94a3b8;
 }
 
-/* Ingestion telemetry log alert spaces */
 .telemetry-log {
   margin-top: 20px;
   padding: 12px;
@@ -171,7 +376,6 @@
   border: 1px solid #fee2e2;
 }
 
-/* Step 2: Split columns work desk space layouts */
 .workspace-grid {
   max-width: 1500px;
   margin: 0 auto;
@@ -193,10 +397,33 @@
   margin-bottom: 15px;
 }
 
+.column-header-flex {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.column-header-actions {
+  display: flex;
+  gap: 6px;
+}
+
 .column-title {
   margin: 0;
   color: #2c3e50;
   font-size: 18px;
+}
+
+.filter-toolbar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.filter-input {
+  padding: 7px 10px;
 }
 
 .scrollable-sentence-feed {
@@ -229,11 +456,22 @@
   background-color: #fff5f7;
 }
 
+.parsed-heading-text {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #1e3a8a;
+}
+
 .sentence-text {
   margin: 0;
   font-size: 15px;
   line-height: 1.6;
   color: #2c3e50;
+}
+
+.option-text {
+  font-weight: 500;
 }
 
 .love-highlight-badge {
@@ -247,7 +485,6 @@
   border-radius: 3px;
 }
 
-/* Anchor reference styling blocks */
 .english-anchor-card {
   padding: 15px;
   border: 1px solid #eee;
@@ -258,6 +495,12 @@
   align-items: center;
 }
 
+.english-anchor-card.anchor-stack {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
 .anchor-text {
   margin: 0;
   font-size: 15px;
@@ -265,9 +508,17 @@
   color: #555;
 }
 
-/* ===================================================================== */
-/* STEP 3: SPACED-REPETITION QUIZ INTERFACE VIEW STYLES                */
-/* ===================================================================== */
+.monospace-path {
+  font-size: 11px;
+  font-family: monospace;
+}
+
+.anchor-meta {
+  margin: 0;
+  font-size: 12px;
+  color: #475569;
+}
+
 .quiz-workspace-card {
   max-width: 800px;
   margin: 0 auto;
@@ -283,6 +534,19 @@
   margin-bottom: 24px;
 }
 
+.quiz-header-flex {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.quiz-header-actions {
+  display: flex;
+  gap: 8px;
+}
+
 .quiz-title {
   color: #1e293b;
   margin: 0;
@@ -294,6 +558,26 @@
   color: #64748b;
   font-size: 14px;
   margin: 6px 0 0 0;
+}
+
+.custom-question-form {
+  background-color: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 16px;
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-row-split {
+  display: flex;
+  gap: 8px;
+}
+
+.letter-input {
+  width: 170px;
 }
 
 .quiz-body-frame {
@@ -308,6 +592,34 @@
   border-radius: 6px;
   color: #334155;
   font-family: inherit;
+}
+
+.quiz-question-padded {
+  padding: 20px;
+}
+
+.question-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.question-topic-label {
+  color: #3f51b5;
+  margin: 0;
+}
+
+.question-prompt-text {
+  font-size: 1.1rem;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.quiz-options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .student-input-container {

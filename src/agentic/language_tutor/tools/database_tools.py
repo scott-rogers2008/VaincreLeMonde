@@ -1,10 +1,13 @@
 # src/agentic/language_tutor/tools/database_tools.py
-from sqlalchemy import text
+from sqlalchemy import text, inspect
 from .database_manager import engine
 from .embeddings import get_embeddings
 
-def db_content_loader(sentences: list, lang_id: int, work_id: int) -> str:
+def db_content_loader(sentences: list, lang_id: int, work_id: int, start_order: int = 0) -> str:
     """Inserts an ordered list of sentences into the 'sentences' table linked to a specific work."""
+    if not sentences:
+        return f"No sentences provided for Work ID {work_id}."
+
     success_count = 0
     try:
         raw_embeddings = get_embeddings(sentences)
@@ -20,7 +23,7 @@ def db_content_loader(sentences: list, lang_id: int, work_id: int) -> str:
                     "work": work_id,
                     "text": sentence,
                     "embedding": vector_str,
-                    "order": i
+                    "order": start_order + i
                 })
                 success_count += 1
             conn.commit()
@@ -35,7 +38,7 @@ def db_content_reader(work_id: int, index: int = -1) -> list:
             with engine.connect() as conn:
                 result = conn.execute(
                     text("""
-                        SELECT full_text FROM sentences WHERE work_id = :work ORDER BY sentence_order ASC
+                        SELECT full_text FROM sentences WHERE work_id = :work ORDER BY sentence_order ASC, id ASC
                     """), {"work": work_id}
                 )
                 return [row[0] for row in result.fetchall()]
@@ -43,7 +46,7 @@ def db_content_reader(work_id: int, index: int = -1) -> list:
             with engine.connect() as conn:
                 result = conn.execute(
                     text("""
-                        SELECT full_text FROM sentences WHERE work_id = :work AND sentence_order = :index ORDER BY sentence_order ASC
+                        SELECT full_text FROM sentences WHERE work_id = :work AND sentence_order = :index ORDER BY sentence_order ASC, id ASC
                     """), {"work": work_id, "index": index}
                 )
                 return [row[0] for row in result.fetchall()]
@@ -66,3 +69,37 @@ def get_language_id(search_term: str) -> str:
             return "No matching language code found. Please ask the user for clarification."
     except Exception as e:
         return f"Database Error: {str(e)}"
+
+def delete_literary_work_cascade(work_id: int) -> str:
+    """Atomically removes a literary work, its sentences, and any associated quiz questions from PostgreSQL."""
+    try:
+        inspector = inspect(engine)
+        with engine.begin() as conn:
+            if inspector.has_table("study_quiz_bank"):
+                conn.execute(text("DELETE FROM study_quiz_bank WHERE work_id = :work"), {"work": int(work_id)})
+            conn.execute(text("DELETE FROM sentences WHERE work_id = :work"), {"work": int(work_id)})
+            deleted = conn.execute(
+                text("DELETE FROM literary_works WHERE id = :work RETURNING title"),
+                {"work": int(work_id)}
+            ).fetchone()
+
+        if not deleted:
+            return f"No literary work found with ID {work_id}."
+        return f"Successfully purged Work ID {work_id} ('{deleted[0]}') and all downstream sentences/quizzes."
+    except Exception as e:
+        return f"Database Error purging work {work_id}: {str(e)}"
+
+def clear_all_study_works() -> str:
+    """Truncates literary_works, sentences, and study_quiz_bank while keeping dictionary and language tables intact."""
+    try:
+        inspector = inspect(engine)
+        tables = ["sentences", "literary_works"]
+        if inspector.has_table("study_quiz_bank"):
+            tables.insert(0, "study_quiz_bank")
+
+        table_list = ", ".join(tables)
+        with engine.begin() as conn:
+            conn.execute(text(f"TRUNCATE TABLE {table_list} RESTART IDENTITY CASCADE;"))
+        return f"Successfully reset study tables ({table_list}). Dictionary and language tables preserved."
+    except Exception as e:
+        return f"Database Error resetting study tables: {str(e)}"

@@ -4,35 +4,70 @@
   <mat-toolbar color="primary" class="study-header">
     <span>🎓 Core Curriculum Knowledge Mesh Dashboard</span>
     <div class="header-nav-actions" *ngIf="selectedFile">
-      <button class="nav-tab-btn" [ngClass]="{'active': currentStep === 'study'}" (click)="goToStep('study')">📖 Analyze text</button>
-      <button class="nav-tab-btn" [ngClass]="{'active': currentStep === 'quiz'}" (click)="goToStep('quiz')">🧠 Live Quiz</button>
-      <button class="nav-back-btn" (click)="selectedFile = null; goToStep('explorer')" style="background-color: #475569;">📁 File Explorer</button>
+      <button type="button" class="nav-tab-btn" [ngClass]="{'active': currentStep === 'study'}" (click)="goToStep('study')">📖 Analyze text</button>
+      <button type="button" class="nav-tab-btn" [ngClass]="{'active': currentStep === 'quiz'}" (click)="goToStep('quiz')">🧠 Live Quiz</button>
+      <button type="button" class="nav-back-btn" (click)="selectedFile = null; goToStep('explorer')">📁 File Explorer</button>
     </div>
   </mat-toolbar>
 
+  <!-- STATUS BANNER -->
+  <div *ngIf="statusMessage" class="telemetry-banner">
+    {{ statusMessage }}
+  </div>
+
   <!-- STEP 1: INTERACTIVE DIRECTORY FILE EXPLORER DECK -->
-  <div *ngIf="currentStep === 'explorer'" class="explorer-wrapper-card" style="max-width: 900px; margin: 0 auto; background: white; padding: 24px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
-    <h2 style="margin-top:0; color: #1e293b; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px;">📁 Material Repository Index</h2>
-    <p style="color: #64748b; font-size: 14px;">Select an ingested conference markdown block to mount into the live analytical workspace view.</p>
+  <div *ngIf="currentStep === 'explorer'" class="explorer-wrapper-card">
+    <div class="explorer-header-bar">
+      <h2 class="explorer-main-title">📁 Material Repository Index</h2>
+      <div class="explorer-header-actions">
+        <button type="button" class="btn-secondary-sm" (click)="loadUniversalFileSystemTree()" [disabled]="isProcessing">
+          🔄 Refresh Tree
+        </button>
+        <button type="button" class="btn-danger-sm" (click)="resetAllDatabaseRecords()" [disabled]="isProcessing">
+          🧹 Reset All SQL Works
+        </button>
+      </div>
+    </div>
+    <p class="explorer-subtitle">Select an ingested conference markdown block to mount, hydrate an unindexed disk file, or purge stale SQL records for re-parsing.</p>
     
-    <div *ngIf="fileSystemTree.length === 0" style="text-align: center; padding: 30px; color: #94a3b8;">
+    <div *ngIf="fileSystemTree.length === 0" class="empty-state-box">
       No markdown library items detected under references subfolders. Use the study loader to inject text.
     </div>
 
     <!-- Recursive Language Directory Folder Node Loops -->
-    <div *ngFor="let folderNode of fileSystemTree" class="folder-group-box" style="margin-bottom: 20px;">
-      <h4 style="background-color: #f1f5f9; padding: 8px 12px; margin: 0 0 10px 0; border-radius: 4px; color: #3f51b5; letter-spacing: 0.5px;">
+    <div *ngFor="let folderNode of fileSystemTree" class="folder-group-box">
+      <h4 class="folder-group-title">
         📂 TRACK CATEGORY: {{ folderNode.folder }}
       </h4>
       
-      <div class="files-row-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-left: 10px;">
+      <div class="files-row-grid">
         <div *ngFor="let fileNode of folderNode.files" 
              (click)="selectDocumentFromExplorer(fileNode)"
-             class="study-sentence-card" 
-             style="cursor: pointer; padding: 12px; border-left: 4px solid #10b981; margin: 0; background: #fff;">
-          <h4 style="margin: 0 0 4px 0; font-size: 14px; color: #334155;">{{ fileNode.displayTitle }}</h4>
-          <span style="font-size: 11px; color: #64748b; font-family: monospace;">📄 {{ fileNode.filename }}</span>
-          <span *ngIf="!fileNode.work_id" style="float: right; font-size: 10px; background: #fee2e2; color: #9b1c1c; padding: 2px 5px; border-radius:3px;">UNINDEXED</span>
+             class="study-sentence-card explorer-file-card"
+             [ngClass]="fileNode.work_id ? 'indexed-border' : 'unindexed-border'">
+          
+          <div class="file-card-top">
+            <div class="file-card-title-row">
+              <h4 class="file-card-title">{{ fileNode.displayTitle }}</h4>
+              <span *ngIf="fileNode.work_id" class="status-badge indexed">INDEXED #{{ fileNode.work_id }}</span>
+              <span *ngIf="!fileNode.work_id" class="status-badge unindexed">DISK ONLY</span>
+            </div>
+            <span class="file-card-filename">📄 {{ fileNode.filename }}</span>
+          </div>
+
+          <div class="file-card-actions">
+            <button type="button" class="btn-primary-sm flex-grow" (click)="selectDocumentFromExplorer(fileNode); $event.stopPropagation()" [disabled]="isProcessing">
+              {{ fileNode.work_id ? '📖 Open Study' : '⚡ Hydrate & Study' }}
+            </button>
+
+            <button type="button" *ngIf="fileNode.work_id" class="btn-info-sm" (click)="rehydrateExplorerFile(fileNode, $event)" [disabled]="isProcessing" title="Purge SQL rows and re-parse from local .md">
+              🔄 Re-hydrate
+            </button>
+
+            <button type="button" *ngIf="fileNode.work_id" class="btn-danger-sm" (click)="purgeExplorerFile(fileNode, $event)" [disabled]="isProcessing" title="Delete SQL records (keeps .md file on disk)">
+              🗑️ Delete SQL
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -41,42 +76,145 @@
   <!-- STEP 2: SPLIT SCREEN WORKSPACE LAYOUT CONTAINER -->
   <div *ngIf="currentStep === 'study' && selectedFile" class="workspace-grid">
     <div class="workspace-column">
-      <div class="column-header-container">
+      <div class="column-header-container column-header-flex">
         <h3 class="column-title">🌍 Mounted Book Asset: {{ selectedFile.displayTitle }}</h3>
+        <div class="column-header-actions">
+          <button type="button" class="btn-info-sm" (click)="reparseActiveDocument()" [disabled]="isProcessing">
+            🔄 Re-hydrate from .md
+          </button>
+          <button type="button" class="btn-danger-sm" (click)="purgeActiveDocument()" [disabled]="isProcessing">
+            🗑️ Delete SQL
+          </button>
+        </div>
       </div>
+
+      <!-- Filter & Pin Bar -->
+      <div class="filter-toolbar">
+        <input type="text" [(ngModel)]="sentenceSearchQuery" placeholder="🔍 Filter sentences..." class="styled-input filter-input">
+        <button type="button" class="btn-secondary-sm" [ngClass]="{'active-pin-filter': showOnlyPinnedSentences}" (click)="showOnlyPinnedSentences = !showOnlyPinnedSentences">
+          📌 Pinned ({{ pinnedSentenceCount }})
+        </button>
+      </div>
+
       <div class="scrollable-sentence-feed">
-        <div *ngFor="let item of studySentences" (click)="toggleLovePrinciple(item)" class="study-sentence-card" [ngClass]="{'flagged': item.isCoreLovePrinciple}">
-          <p class="sentence-text">{{ item.text }}</p>
+        <div *ngFor="let item of filteredStudySentences" (click)="toggleLovePrinciple(item)" class="study-sentence-card" [ngClass]="{'flagged': item.isCoreLovePrinciple}">
+          <h4 *ngIf="isHeaderSentence(item.text)" class="parsed-heading-text">{{ formatSentenceDisplay(item.text) }}</h4>
+          <p *ngIf="!isHeaderSentence(item.text)" class="sentence-text">{{ item.text }}</p>
+          <span *ngIf="item.isCoreLovePrinciple" class="love-highlight-badge">📌 PINNED PRINCIPLE</span>
         </div>
       </div>
     </div>
+
     <div class="workspace-column">
       <div class="column-header-container"><h3 class="column-title">🇺🇸 Context Anchor Layer</h3></div>
       <div class="scrollable-sentence-feed">
-        <div class="english-anchor-card"><p class="anchor-text">Analyzing file metadata located dynamically at disk block path: <br><strong style="font-size:11px; font-family:monospace;">{{ selectedFile.absolutePath }}</strong></p></div>
+        <div class="english-anchor-card anchor-stack">
+          <p class="anchor-text">
+            Analyzing file metadata located dynamically at disk block path: <br>
+            <strong class="monospace-path">{{ selectedFile.absolutePath }}</strong>
+          </p>
+          <p class="anchor-meta">
+            Active Work ID: <strong>{{ activeWorkId }}</strong> | Total Segments: <strong>{{ studySentences.length }}</strong>
+          </p>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- STEP 3: LIVE PERSISTENT QUIZ CARD FRAME -->
-  <div *ngIf="currentStep === 'quiz' && currentQuestion" class="quiz-workspace-card">
-    <div class="quiz-body-frame">
-      <div class="question-container-box" style="padding: 20px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;">
-        <h4 style="color:#3f51b5; margin:0 0 6px 0;">TOPIC ELEMENT: {{ currentQuestion.topic }}</h4>
-        <p style="font-size: 1.1rem; line-height: 1.6; margin:0;" [innerHTML]="currentQuestion.question"></p>
+  <div *ngIf="currentStep === 'quiz' && selectedFile" class="quiz-workspace-card">
+    <div class="quiz-card-header quiz-header-flex">
+      <div>
+        <h3 class="quiz-title">🧠 Grounded Comprehension Matrix</h3>
+        <p class="quiz-subtitle">
+          Question <strong>{{ liveQuizQuestions.length > 0 ? currentQuestionIndex + 1 : 0 }}</strong> of <strong>{{ liveQuizQuestions.length }}</strong>
+          <span *ngIf="sessionAttempts > 0"> | Session Score: <strong>{{ sessionScoreTotal }}/{{ sessionAttempts }}</strong></span>
+        </p>
       </div>
-      <div class="quiz-options-list" style="display: flex; flex-direction: column; gap: 12px;" *ngIf="!gradeResult">
+      <div class="quiz-header-actions">
+        <button type="button" class="btn-primary-sm" (click)="triggerAiQuizGeneration()" [disabled]="isProcessing">
+          ✨ Generate AI Questions
+        </button>
+        <button type="button" class="btn-secondary-sm" (click)="showNewQuestionForm = !showNewQuestionForm">
+          ➕ Add Custom Question
+        </button>
+      </div>
+    </div>
+
+    <!-- Custom Question Authoring Form -->
+    <div *ngIf="showNewQuestionForm" class="custom-question-form">
+      <input type="text" [(ngModel)]="newQuestionTopic" placeholder="Topic (e.g., Core Doctrine / Vocabulary)" class="styled-input">
+      <textarea [(ngModel)]="newQuestionText" rows="2" placeholder="Enter question prompt..." class="styled-input"></textarea>
+      <div *ngFor="let opt of newQuestionOptions; let i = index">
+        <input type="text" [(ngModel)]="newQuestionOptions[i]" class="styled-input">
+      </div>
+      <div class="form-row-split">
+        <input type="text" [(ngModel)]="newQuestionCorrect" placeholder="Correct Letter (A/B/C/D)" class="styled-input letter-input">
+        <input type="text" [(ngModel)]="newQuestionRationale" placeholder="Rationale..." class="styled-input">
+      </div>
+      <button type="button" class="action-submit-btn" (click)="submitCustomQuizQuestion()" [disabled]="isProcessing">
+        💾 Audit & Save Question
+      </button>
+    </div>
+
+    <div *ngIf="isProcessing" class="quiz-spinner-box">
+      <div class="loading-pulse"></div>
+      <p class="spinner-text">Synchronizing quiz matrix...</p>
+    </div>
+
+    <div *ngIf="!isProcessing && !currentQuestion" class="empty-state-box">
+      No quiz questions stored for this material yet. Click <strong>✨ Generate AI Questions</strong> above to create grounded questions.
+    </div>
+
+    <div *ngIf="!isProcessing && currentQuestion" class="quiz-body-frame">
+      <div class="question-container-box quiz-question-padded">
+        <div class="question-top-row">
+          <h4 class="question-topic-label">TOPIC ELEMENT: {{ currentQuestion.topic }}</h4>
+          <button type="button" class="btn-danger-sm" (click)="removeQuizQuestion(currentQuestion.id)">🗑️ Remove</button>
+        </div>
+        <p class="question-prompt-text" [innerHTML]="currentQuestion.question"></p>
+      </div>
+
+      <div class="quiz-options-list" *ngIf="!gradeResult">
         <div *ngFor="let opt of currentQuestion.options" (click)="selectOptionDirectly(opt)" class="study-sentence-card" [ngClass]="{'flagged': userResponse === opt}">
-          <p class="sentence-text" style="margin:0; font-weight:500;">{{ opt }}</p>
+          <p class="sentence-text option-text">{{ opt }}</p>
         </div>
       </div>
+
       <div class="student-input-container" *ngIf="!gradeResult">
-        <button [disabled]="!userResponse" (click)="evaluateSelectedAnswer()" class="action-submit-btn" style="width:100%;">🚀 Dispatch Assessment Score</button>
+        <button type="button" [disabled]="!userResponse" (click)="evaluateSelectedAnswer()" class="action-submit-btn">🚀 Dispatch Assessment Score</button>
       </div>
+
       <div *ngIf="gradeResult" class="grade-evaluation-card">
-        <span class="metric-score-pill" [ngClass]="gradeResult.score === 1 ? 'passing' : 'remediate'">{{ gradeResult.score === 1 ? '✅ CORRECT' : '❌ INCORRECT' }}</span>
-        <p style="margin:0; font-size:14px; color:#475569;">{{ currentQuestion.rationale }}</p>
-        <button (click)="advanceNextQuestion()" class="next-quiz-btn" style="margin-top:10px;">🔄 Advance Question Row</button>
+        <div class="metrics-summary-bar">
+    <div *ngIf="!isProcessing && currentQuestion" class="quiz-body-frame">
+      <div class="question-container-box quiz-question-padded">
+        <div class="question-top-row">
+          <h4 class="question-topic-label">TOPIC ELEMENT: {{ currentQuestion.topic }}</h4>
+          <button type="button" class="btn-danger-sm" (click)="removeQuizQuestion(currentQuestion.id)">🗑️ Remove</button>
+        </div>
+        <p class="question-prompt-text" [innerHTML]="currentQuestion.question"></p>
+      </div>
+
+      <div class="quiz-options-list" *ngIf="!gradeResult">
+        <div *ngFor="let opt of currentQuestion.options" (click)="selectOptionDirectly(opt)" class="study-sentence-card" [ngClass]="{'flagged': userResponse === opt}">
+          <p class="sentence-text option-text">{{ opt }}</p>
+        </div>
+      </div>
+
+      <div class="student-input-container" *ngIf="!gradeResult">
+        <button type="button" [disabled]="!userResponse" (click)="evaluateSelectedAnswer()" class="action-submit-btn">🚀 Dispatch Assessment Score</button>
+      </div>
+
+      <div *ngIf="gradeResult" class="grade-evaluation-card">
+        <div class="metrics-summary-bar">
+          <span class="metric-score-pill" [ngClass]="gradeResult.score === 1 ? 'passing' : 'remediate'">{{ gradeResult.score === 1 ? '✅ CORRECT' : '❌ INCORRECT' }}</span>
+        </div>
+        <div class="evaluation-rationale-box">
+          <h4 class="rationale-header">Verification Rationale</h4>
+          <p class="rationale-text">{{ currentQuestion.rationale }}</p>
+        </div>
+        <button type="button" (click)="advanceNextQuestion()" class="next-quiz-btn">🔄 Advance Question Row</button>
       </div>
     </div>
   </div>

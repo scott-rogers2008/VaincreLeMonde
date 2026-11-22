@@ -34,8 +34,39 @@ export class StudyService {
     return this.http.get(`${this.baseFetchUrl}?work_id=${workId}`);
   }
 
+  // Hydrates an unindexed local .md file into PostgreSQL and returns its sentences + new work_id
+  public hydrateAndFetchByPath(absolutePath: string): Observable<any> {
+    return this.http.get(`${this.baseFetchUrl}?path=${encodeURIComponent(absolutePath)}`);
+  }
+
+  // Purges a single work from PostgreSQL so it can be cleanly re-parsed from its local .md file
+  public purgeStudyWork(workId: number): Observable<any> {
+    return this.http.delete(`${this.baseFetchUrl}?work_id=${workId}`, { headers: this.getAuthHeaders() });
+  }
+
+  // Truncates literary_works, sentences, and study_quiz_bank while preserving dictionary tables
+  public resetAllStudyWorks(): Observable<any> {
+    return this.http.delete(`${this.baseFetchUrl}?reset_all=true`, { headers: this.getAuthHeaders() });
+  }
+
   public loadQuizBank(workId: number): Observable<any> {
     return this.http.get(`${this.baseFetchUrl}quiz/bank/?work_id=${workId}`);
+  }
+
+  public generateAiQuizBatch(workId: number): Observable<any> {
+    return this.http.post(
+      `${this.baseFetchUrl}quiz/bank/`,
+      { work_id: workId, action: 'generate_ai_batch' },
+      { headers: this.getAuthHeaders() }
+    );
+  }
+
+  public recordQuizAttempt(workId: number, topic: string, score: number): Observable<any> {
+    return this.http.post(
+      `${this.baseFetchUrl}quiz/bank/`,
+      { work_id: workId, action: 'record_attempt', topic, score },
+      { headers: this.getAuthHeaders() }
+    );
   }
 
   public createQuizQuestion(questionPayload: any): Observable<any> {
