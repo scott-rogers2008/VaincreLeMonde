@@ -11,6 +11,7 @@ export class StudyService {
   private baseIngestUrl = 'http://127.0.0.1:8000/study/ingest/';
   private baseFetchUrl = 'http://127.0.0.1:8000/study/fetch/';
   private baseExplorerUrl = 'http://127.0.0.1:8000/study/explorer/list/';
+  private baseAnnotationsUrl = 'http://127.0.0.1:8000/study/annotations/';
 
   constructor(private http: HttpClient, private cookieService: CookieService) { }
 
@@ -21,32 +22,63 @@ export class StudyService {
     });
   }
 
-  public processTalkContent(talkUrl: string, targetLanguage: string, customFilename?: string): Observable<any> {
+  public processTalkContent(
+    talkUrl: string,
+    targetLanguage: string,
+    customFilename?: string,
+    audioUrl?: string
+  ): Observable<any> {
     const payload = {
       url: talkUrl,
       language: targetLanguage,
-      filename: customFilename || ''
+      filename: customFilename || '',
+      audio_url: audioUrl || ''
     };
     return this.http.post(this.baseIngestUrl, payload, { headers: this.getAuthHeaders() });
   }
-  
+
   public getStoredSentences(workId: number): Observable<any> {
     return this.http.get(`${this.baseFetchUrl}?work_id=${workId}`);
   }
 
-  // Hydrates an unindexed local .md file into PostgreSQL and returns its sentences + new work_id
   public hydrateAndFetchByPath(absolutePath: string): Observable<any> {
     return this.http.get(`${this.baseFetchUrl}?path=${encodeURIComponent(absolutePath)}`);
   }
 
-  // Purges a single work from PostgreSQL so it can be cleanly re-parsed from its local .md file
   public purgeStudyWork(workId: number): Observable<any> {
     return this.http.delete(`${this.baseFetchUrl}?work_id=${workId}`, { headers: this.getAuthHeaders() });
   }
 
-  // Truncates literary_works, sentences, and study_quiz_bank while preserving dictionary tables
   public resetAllStudyWorks(): Observable<any> {
     return this.http.delete(`${this.baseFetchUrl}?reset_all=true`, { headers: this.getAuthHeaders() });
+  }
+
+  public createStudyAnnotation(payload: {
+    work_id: number;
+    block_type: 'NOTE' | 'HIGHLIGHT' | 'VERBATIM_QUOTE' | 'CUSTOM_BLOCK';
+    label?: string;
+    selected_text?: string;
+    note_body?: string;
+    start_sentence_order?: number | null;
+    end_sentence_order?: number | null;
+    time_start?: number | null;
+    time_end?: number | null;
+  }): Observable<any> {
+    return this.http.post(this.baseAnnotationsUrl, payload, { headers: this.getAuthHeaders() });
+  }
+
+  public updateStudyAnnotation(payload: {
+    id: number;
+    block_type: 'NOTE' | 'HIGHLIGHT' | 'VERBATIM_QUOTE' | 'CUSTOM_BLOCK';
+    label: string;
+    selected_text: string;
+    note_body: string;
+  }): Observable<any> {
+    return this.http.put(this.baseAnnotationsUrl, payload, { headers: this.getAuthHeaders() });
+  }
+
+  public deleteStudyAnnotation(id: number): Observable<any> {
+    return this.http.delete(`${this.baseAnnotationsUrl}?id=${id}`, { headers: this.getAuthHeaders() });
   }
 
   public loadQuizBank(workId: number): Observable<any> {

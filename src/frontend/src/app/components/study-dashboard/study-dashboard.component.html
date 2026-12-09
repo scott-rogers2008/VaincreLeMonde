@@ -34,7 +34,6 @@
       No markdown library items detected under references subfolders. Use the study loader to inject text.
     </div>
 
-    <!-- Recursive Language Directory Folder Node Loops -->
     <div *ngFor="let folderNode of fileSystemTree" class="folder-group-box">
       <h4 class="folder-group-title">
         📂 TRACK CATEGORY: {{ folderNode.folder }}
@@ -88,34 +87,300 @@
         </div>
       </div>
 
+      <!-- Granularity Mode Switcher -->
+      <div class="filter-toolbar" style="flex-wrap: wrap; gap: 6px; margin-bottom: 8px;">
+        <button type="button" class="btn-secondary-sm" [ngClass]="{'active-pin-filter': studyGranularity === 'sentences'}" (click)="setStudyGranularity('sentences')">
+          📝 Sentences ({{ studySentences.length }})
+        </button>
+        <button type="button" class="btn-secondary-sm" [ngClass]="{'active-pin-filter': studyGranularity === 'paragraphs'}" (click)="setStudyGranularity('paragraphs')">
+          📄 Paragraphs ({{ paragraphBlocks.length }})
+        </button>
+        <button type="button" class="btn-secondary-sm" [ngClass]="{'active-pin-filter': studyGranularity === 'chunks'}" (click)="setStudyGranularity('chunks')">
+          🧱 Semantic Chunks ({{ semanticChunkBlocks.length }})
+        </button>
+        <button type="button" class="btn-secondary-sm" [ngClass]="{'active-pin-filter': selectionModeActive}" (click)="selectionModeActive = !selectionModeActive">
+          ☑️ Multi-Select ({{ selectedSentenceCount }})
+        </button>
+      </div>
+
+      <!-- Custom Highlight / Verbatim Quote Creation Bar -->
+      <div *ngIf="selectionModeActive || selectedTextBuffer" class="filter-toolbar" style="flex-wrap: wrap; gap: 6px; background: #fffbeb; padding: 8px; border-radius: 6px; margin-bottom: 8px;">
+        <input type="text" [(ngModel)]="customBlockLabel" placeholder="🏷️ Optional label (e.g., Doctrine / Quote)..." class="styled-input filter-input">
+        <button type="button" class="btn-primary-sm" (click)="saveCustomStudyBlock('VERBATIM_QUOTE')">
+          📜 Save Verbatim Quote
+        </button>
+        <button type="button" class="btn-info-sm" (click)="saveCustomStudyBlock('HIGHLIGHT')">
+          🖍️ Save Highlight
+        </button>
+        <button type="button" class="btn-secondary-sm" (click)="clearSelectionBuffer()">
+          ✖ Clear
+        </button>
+        <div *ngIf="selectedTextBuffer" style="width: 100%; font-size: 0.85rem; color: #555; margin-top: 4px;">
+          Selected snippet: <em>"{{ selectedTextBuffer }}"</em>
+        </div>
+      </div>
+
       <!-- Filter & Pin Bar -->
       <div class="filter-toolbar">
-        <input type="text" [(ngModel)]="sentenceSearchQuery" placeholder="🔍 Filter sentences..." class="styled-input filter-input">
+        <input type="text" [(ngModel)]="sentenceSearchQuery" placeholder="🔍 Filter text..." class="styled-input filter-input">
         <button type="button" class="btn-secondary-sm" [ngClass]="{'active-pin-filter': showOnlyPinnedSentences}" (click)="showOnlyPinnedSentences = !showOnlyPinnedSentences">
           📌 Pinned ({{ pinnedSentenceCount }})
         </button>
       </div>
 
-      <div class="scrollable-sentence-feed">
-        <div *ngFor="let item of filteredStudySentences" (click)="toggleLovePrinciple(item)" class="study-sentence-card" [ngClass]="{'flagged': item.isCoreLovePrinciple}">
-          <h4 *ngIf="isHeaderSentence(item.text)" class="parsed-heading-text">{{ formatSentenceDisplay(item.text) }}</h4>
-          <p *ngIf="!isHeaderSentence(item.text)" class="sentence-text">{{ item.text }}</p>
+      <!-- VIEW 1: SENTENCES -->
+      <div *ngIf="studyGranularity === 'sentences'" class="scrollable-sentence-feed" (mouseup)="captureBrowserSelection()">
+        <div *ngFor="let item of filteredStudySentences"
+             (click)="handleSentenceClick(item)"
+             class="study-sentence-card"
+             [ngClass]="{'flagged': item.isCoreLovePrinciple || item.isSelected}"
+             [style.borderLeft]="isTimeActive(item.timeStart, item.timeEnd) ? '4px solid #2563eb' : ''">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+            <div style="flex: 1;">
+              <ng-container *ngIf="isHeaderSentence(item.text)">
+                <h2 *ngIf="getHeaderLevel(item.text) === 1" class="parsed-heading-text" style="font-size: 1.45rem; font-weight: 700; margin: 4px 0;">{{ formatSentenceDisplay(item.text) }}</h2>
+                <h3 *ngIf="getHeaderLevel(item.text) === 2" class="parsed-heading-text" style="font-size: 1.18rem; font-weight: 600; margin: 4px 0;">{{ formatSentenceDisplay(item.text) }}</h3>
+                <h4 *ngIf="getHeaderLevel(item.text) >= 3" class="parsed-heading-text" style="font-size: 0.98rem; font-weight: 500; color: #475569; margin: 2px 0;">{{ formatSentenceDisplay(item.text) }}</h4>
+              </ng-container>
+              <p *ngIf="!isHeaderSentence(item.text)" class="sentence-text">
+                <ng-container *ngIf="item.wordTimings && item.wordTimings.length > 0; else plainSentenceText">
+                  <span *ngFor="let w of item.wordTimings"
+                        [style.backgroundColor]="isTimeActive(w.time_start, w.time_end) ? '#fde047' : 'transparent'">{{ w.word }}</span>
+                </ng-container>
+                <ng-template #plainSentenceText>{{ item.text }}</ng-template>
+              </p>
+            </div>
+            <button type="button" class="btn-secondary-sm" (click)="attachSentenceToNoteEditor(item, $event)" title="Attach note to this sentence">
+              📝 Note
+            </button>
+            <button *ngIf="hasAudio && item.timeStart !== null && item.timeStart !== undefined"
+                    type="button"
+                    class="btn-secondary-sm"
+                    (click)="playAudioSegment(item.timeStart, item.timeEnd, $event)"
+                    title="Play audio for this sentence">
+              ▶️ {{ item.timeStart | number:'1.1-1' }}s
+            </button>
+          </div>
+          <span *ngIf="item.isSelected" class="love-highlight-badge">☑️ SELECTED FOR BLOCK</span>
           <span *ngIf="item.isCoreLovePrinciple" class="love-highlight-badge">📌 PINNED PRINCIPLE</span>
+        </div>
+      </div>
+
+      <!-- VIEW 2: PARAGRAPHS -->
+      <div *ngIf="studyGranularity === 'paragraphs'" class="scrollable-sentence-feed" (mouseup)="captureBrowserSelection()">
+        <div *ngFor="let block of filteredParagraphBlocks"
+             class="study-sentence-card"
+             [style.borderLeft]="isTimeActive(block.timeStart, block.timeEnd) ? '4px solid #2563eb' : ''">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <span class="status-badge indexed">
+              {{ block.paragraphs.at(0)?.isHeading ? 'SECTION HEADER' : 'PARAGRAPH #' + (block.groupIndex + 1) }}
+            </span>
+            <div style="display: flex; gap: 6px;">
+              <button *ngIf="hasAudio && block.timeStart !== null" type="button" class="btn-secondary-sm" (click)="playAudioSegment(block.timeStart, block.timeEnd, $event)">
+                ▶️ Play ({{ block.timeStart | number:'1.1-1' }}s)
+              </button>
+              <button type="button" class="btn-primary-sm" (click)="saveBlockAsAnnotation(block, 'VERBATIM_QUOTE', $event)">📜 Quote</button>
+              <button type="button" class="btn-info-sm" (click)="saveBlockAsAnnotation(block, 'HIGHLIGHT', $event)">🖍️ Highlight</button>
+              <button type="button" class="btn-secondary-sm" (click)="attachBlockToNoteEditor(block, $event)" title="Attach note to this block">
+                📝 Note
+              </button>
+            </div>
+          </div>
+
+          <ng-container *ngIf="block.paragraphs.at(0)?.isHeading; else bodyParagraphView">
+            <h2 *ngIf="block.paragraphs.at(0)?.headingLevel === 1" class="parsed-heading-text" style="font-size: 1.45rem; font-weight: 700; margin: 4px 0;">
+              {{ block.paragraphs.at(0)?.headingText }}
+            </h2>
+            <h3 *ngIf="block.paragraphs.at(0)?.headingLevel === 2" class="parsed-heading-text" style="font-size: 1.18rem; font-weight: 600; margin: 4px 0;">
+              {{ block.paragraphs.at(0)?.headingText }}
+            </h3>
+            <h4 *ngIf="(block.paragraphs.at(0)?.headingLevel ?? 3) >= 3" class="parsed-heading-text" style="font-size: 0.98rem; font-weight: 500; color: #475569; margin: 2px 0;">
+              {{ block.paragraphs.at(0)?.headingText }}
+            </h4>
+          </ng-container>
+
+          <ng-template #bodyParagraphView>
+            <p class="sentence-text" style="margin: 0;">
+              <ng-container *ngFor="let s of block.sentences; let last = last">
+                <ng-container *ngIf="s.wordTimings && s.wordTimings.length > 0; else plainParaSent">
+                  <span *ngFor="let w of s.wordTimings"
+                        [style.backgroundColor]="isTimeActive(w.time_start, w.time_end) ? '#fde047' : 'transparent'">{{ w.word }}</span>
+                </ng-container>
+                <ng-template #plainParaSent>{{ s.text }}{{ last ? '' : ' ' }}</ng-template>
+              </ng-container>
+            </p>
+          </ng-template>
+        </div>
+      </div>
+
+
+      <!-- VIEW 3: SEMANTIC CHUNKS -->
+      <div *ngIf="studyGranularity === 'chunks'" class="scrollable-sentence-feed" (mouseup)="captureBrowserSelection()">
+        <div *ngFor="let block of filteredChunkBlocks"
+             class="study-sentence-card"
+             [style.borderLeft]="isTimeActive(block.timeStart, block.timeEnd) ? '4px solid #2563eb' : ''">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <span class="status-badge indexed">CHUNK #{{ block.groupIndex + 1 }} ({{ block.paragraphs.length }} paragraphs)</span>
+            <div style="display: flex; gap: 6px;">
+              <button *ngIf="hasAudio && block.timeStart !== null" type="button" class="btn-secondary-sm" (click)="playAudioSegment(block.timeStart, block.timeEnd, $event)">
+                ▶️ Play ({{ block.timeStart | number:'1.1-1' }}s)
+              </button>
+              <button type="button" class="btn-primary-sm" (click)="saveBlockAsAnnotation(block, 'VERBATIM_QUOTE', $event)">📜 Quote</button>
+              <button type="button" class="btn-info-sm" (click)="saveBlockAsAnnotation(block, 'HIGHLIGHT', $event)">🖍️ Highlight</button>
+              <button type="button" class="btn-secondary-sm" (click)="attachBlockToNoteEditor(block, $event)" title="Attach note to this block">
+                📝 Note
+              </button>
+            </div>
+          </div>
+
+          <div *ngFor="let para of block.paragraphs" style="margin-bottom: 8px;">
+              <ng-container *ngIf="para.isHeading">
+                <h2 *ngIf="para.headingLevel === 1" class="parsed-heading-text" style="font-size: 1.5rem; font-weight: 700; margin: 8px 0 4px 0;">{{ para.headingText }}</h2>
+                <h3 *ngIf="para.headingLevel === 2" class="parsed-heading-text" style="font-size: 1.2rem; font-weight: 600; margin: 10px 0 4px 0;">{{ para.headingText }}</h3>
+                <h4 *ngIf="para.headingLevel >= 3" class="parsed-heading-text" style="font-size: 0.98rem; font-weight: 500; color: #475569; margin: 2px 0;">{{ para.headingText }}</h4>
+              </ng-container>
+              <p *ngIf="!para.isHeading" class="sentence-text" style="margin: 0 0 8px 0;">
+              <ng-container *ngFor="let s of para.sentences; let last = last">
+                <ng-container *ngIf="s.wordTimings && s.wordTimings.length > 0; else plainChunkSent">
+                  <span *ngFor="let w of s.wordTimings"
+                        [style.backgroundColor]="isTimeActive(w.time_start, w.time_end) ? '#fde047' : 'transparent'">{{ w.word }}</span>
+                </ng-container>
+                <ng-template #plainChunkSent>{{ s.text }}{{ last ? '' : ' ' }}</ng-template>
+              </ng-container>
+            </p>
+          </div>
         </div>
       </div>
     </div>
 
+    <!-- RIGHT COLUMN: COMPACT AUDIO BAR & CONTEXTUAL NOTES EDITOR -->
     <div class="workspace-column">
-      <div class="column-header-container"><h3 class="column-title">🇺🇸 Context Anchor Layer</h3></div>
+      <div class="column-header-container column-header-flex">
+        <h3 class="column-title">✍️ Study Notes & Quotes</h3>
+        <button type="button" class="btn-secondary-sm" (click)="resetNoteEditor()">
+          ➕ New General Note
+        </button>
+      </div>
+
       <div class="scrollable-sentence-feed">
-        <div class="english-anchor-card anchor-stack">
-          <p class="anchor-text">
-            Analyzing file metadata located dynamically at disk block path: <br>
-            <strong class="monospace-path">{{ selectedFile.absolutePath }}</strong>
-          </p>
-          <p class="anchor-meta">
-            Active Work ID: <strong>{{ activeWorkId }}</strong> | Total Segments: <strong>{{ studySentences.length }}</strong>
-          </p>
+        <!-- Compact Audio Sync Bar -->
+        <div *ngIf="hasAudio && audioStreamUrl" class="english-anchor-card anchor-stack" style="margin-bottom: 10px; padding: 8px 12px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+            <span style="font-size: 0.85rem; font-weight: 600;">🔊 Synced Audio</span>
+            <span style="font-size: 0.8rem; color: #475569;">{{ currentAudioTime | number:'1.1-1' }}s</span>
+          </div>
+          <audio #studyAudioPlayer
+                 controls
+                 [src]="audioStreamUrl"
+                 (play)="startAudioSyncLoop()"
+                 (pause)="stopAudioSyncLoop()"
+                 (ended)="stopAudioSyncLoop()"
+                 (timeupdate)="onAudioTimeUpdate()"
+                 style="width: 100%; height: 32px;">
+          </audio>
+        </div>
+
+        <!-- Contextual Note & Quote Editor Card -->
+        <div class="english-anchor-card anchor-stack" style="margin-bottom: 12px; border-left: 4px solid #2563eb;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <h4 style="margin: 0;">
+              {{ editingAnnotationId ? '✏️ Editing Note #' + editingAnnotationId : '📝 Write Note or Annotation' }}
+            </h4>
+            <select [(ngModel)]="noteEditorType" class="styled-input" style="width: auto; padding: 4px 8px; font-size: 0.85rem;">
+              <option value="NOTE">📝 Section / General Note</option>
+              <option value="HIGHLIGHT">🖍️ Highlight + Note</option>
+              <option value="VERBATIM_QUOTE">📜 Verbatim Quote</option>
+            </select>
+          </div>
+
+          <!-- Active Section Anchor Pill -->
+          <div *ngIf="anchoredSectionLabel" style="display: flex; justify-content: space-between; align-items: center; background: #eff6ff; border: 1px solid #bfdbfe; padding: 6px 10px; border-radius: 6px; margin-bottom: 8px; font-size: 0.85rem;">
+            <span>📌 Linked to: <strong>{{ anchoredSectionLabel }}</strong></span>
+            <button type="button" class="btn-secondary-sm" (click)="clearNoteAnchor()" title="Detach from section">✖ Detach</button>
+          </div>
+
+          <!-- Active Highlighted / Multi-Selected Quote Preview -->
+          <div *ngIf="selectedTextBuffer || selectedSentenceCount > 0" style="background: #fefce8; border: 1px solid #fde047; padding: 6px 10px; border-radius: 6px; margin-bottom: 8px; font-size: 0.85rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+              <strong>Quoted Passage:</strong>
+              <button type="button" class="btn-secondary-sm" (click)="clearSelectionBuffer()">✖ Clear</button>
+            </div>
+            <em *ngIf="selectedTextBuffer">"{{ selectedTextBuffer }}"</em>
+            <em *ngIf="!selectedTextBuffer && selectedSentenceCount > 0">{{ selectedSentenceCount }} sentence(s) selected on left</em>
+          </div>
+
+          <input type="text"
+                 [(ngModel)]="noteEditorLabel"
+                 placeholder="🏷️ Note title or topic tag (optional)..."
+                 class="styled-input"
+                 style="margin-bottom: 8px;">
+
+          <textarea [(ngModel)]="noteEditorBody"
+                    rows="5"
+                    placeholder="Write your reflections, cross-references, doctrinal insights, or memorization cues here..."
+                    class="styled-input"
+                    style="width: 100%; resize: vertical; font-family: inherit; line-height: 1.5; margin-bottom: 8px;">
+          </textarea>
+
+          <div style="display: flex; gap: 8px; justify-content: flex-end;">
+            <button *ngIf="editingAnnotationId" type="button" class="btn-secondary-sm" (click)="resetNoteEditor()">
+              Cancel Edit
+            </button>
+            <button type="button" class="btn-primary-sm" (click)="saveNoteFromEditor()">
+              💾 {{ editingAnnotationId ? 'Update Note' : 'Save Note' }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Saved Notes & Quotes Filter Bar -->
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 8px;">
+          <h4 style="margin: 0;">📚 Saved Notes & Quotes ({{ filteredAnnotations.length }})</h4>
+          <div style="display: flex; gap: 4px;">
+            <button type="button" class="btn-secondary-sm" [ngClass]="{'active-pin-filter': annotationFilter === 'ALL'}" (click)="annotationFilter = 'ALL'">All</button>
+            <button type="button" class="btn-secondary-sm" [ngClass]="{'active-pin-filter': annotationFilter === 'SECTION'}" (click)="annotationFilter = 'SECTION'" [disabled]="anchoredStartOrder === null">This Section</button>
+            <button type="button" class="btn-secondary-sm" [ngClass]="{'active-pin-filter': annotationFilter === 'NOTES'}" (click)="annotationFilter = 'NOTES'">Notes</button>
+            <button type="button" class="btn-secondary-sm" [ngClass]="{'active-pin-filter': annotationFilter === 'QUOTES'}" (click)="annotationFilter = 'QUOTES'">Quotes</button>
+          </div>
+        </div>
+
+        <div *ngIf="filteredAnnotations.length === 0" class="empty-state-box" style="padding: 14px;">
+          No notes saved for this view yet. Click <strong>📝 Note</strong> on any section on the left or write a general note above.
+        </div>
+
+        <!-- Saved Notes & Annotations Feed -->
+        <div *ngFor="let ann of filteredAnnotations" class="study-sentence-card" style="margin-bottom: 10px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px;">
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+              <span class="status-badge indexed">
+                {{ ann.blockType === 'VERBATIM_QUOTE' ? '📜 QUOTE' : ann.blockType === 'HIGHLIGHT' ? '🖍️ HIGHLIGHT' : '📝 NOTE' }}
+              </span>
+              <strong>{{ ann.label }}</strong>
+              <button *ngIf="ann.startSentenceOrder !== null && ann.startSentenceOrder !== undefined"
+                      type="button"
+                      class="btn-secondary-sm"
+                      (click)="focusSectionFromAnnotation(ann)"
+                      title="Jump to linked section">
+                🔗 Sent #{{ ann.startSentenceOrder + 1 }}
+              </button>
+            </div>
+
+            <div style="display: flex; gap: 4px;">
+              <button *ngIf="hasAudio && ann.timeStart !== null && ann.timeStart !== undefined"
+                      type="button"
+                      class="btn-secondary-sm"
+                      (click)="playAudioSegment(ann.timeStart, ann.timeEnd, $event)">
+                ▶️ {{ ann.timeStart | number:'1.1-1' }}s
+              </button>
+              <button type="button" class="btn-info-sm" (click)="startEditingAnnotation(ann)" title="Edit note">✏️</button>
+              <button type="button" class="btn-danger-sm" (click)="removeStudyAnnotation(ann)" title="Delete note">🗑️</button>
+            </div>
+          </div>
+
+          <blockquote *ngIf="ann.selectedText" style="margin: 4px 0 6px 0; padding: 6px 10px; background: #fefce8; border-left: 3px solid #eab308; font-style: italic; font-size: 0.92rem;">
+            "{{ ann.selectedText }}"
+          </blockquote>
+
+          <p *ngIf="ann.noteBody" class="sentence-text" style="white-space: pre-wrap; margin: 0;">{{ ann.noteBody }}</p>
         </div>
       </div>
     </div>
@@ -166,27 +431,6 @@
       No quiz questions stored for this material yet. Click <strong>✨ Generate AI Questions</strong> above to create grounded questions.
     </div>
 
-    <div *ngIf="!isProcessing && currentQuestion" class="quiz-body-frame">
-      <div class="question-container-box quiz-question-padded">
-        <div class="question-top-row">
-          <h4 class="question-topic-label">TOPIC ELEMENT: {{ currentQuestion.topic }}</h4>
-          <button type="button" class="btn-danger-sm" (click)="removeQuizQuestion(currentQuestion.id)">🗑️ Remove</button>
-        </div>
-        <p class="question-prompt-text" [innerHTML]="currentQuestion.question"></p>
-      </div>
-
-      <div class="quiz-options-list" *ngIf="!gradeResult">
-        <div *ngFor="let opt of currentQuestion.options" (click)="selectOptionDirectly(opt)" class="study-sentence-card" [ngClass]="{'flagged': userResponse === opt}">
-          <p class="sentence-text option-text">{{ opt }}</p>
-        </div>
-      </div>
-
-      <div class="student-input-container" *ngIf="!gradeResult">
-        <button type="button" [disabled]="!userResponse" (click)="evaluateSelectedAnswer()" class="action-submit-btn">🚀 Dispatch Assessment Score</button>
-      </div>
-
-      <div *ngIf="gradeResult" class="grade-evaluation-card">
-        <div class="metrics-summary-bar">
     <div *ngIf="!isProcessing && currentQuestion" class="quiz-body-frame">
       <div class="question-container-box quiz-question-padded">
         <div class="question-top-row">

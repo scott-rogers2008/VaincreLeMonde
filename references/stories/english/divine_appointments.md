@@ -1,9 +1,10 @@
+<!-- source_url: https://www.churchofjesuschrist.org/study/general-conference/2026/10/22farnes?lang=eng -->
 # Divine Appointments
 ### By President Timothy L. Farnes
 ### Young Men General President
 
 
-# It’s What We Do, Isn’t It?
+## It’s What We Do, Isn’t It?
 
 I’ll never forget a Saturday almost 20 years ago. I had just been called into a stake presidency and hadn’t yet been released as bishop. We had five young children, a business to run, and a full day of Church meetings, starting at 8:00 a.m. and concluding with a ward temple night. It was a busy time, and I wanted to give my all to the Lord, but I was never sure if I had enough to give.
 
