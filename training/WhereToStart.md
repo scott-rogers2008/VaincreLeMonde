@@ -36,7 +36,7 @@ True flourishing requires **Divine Equilibrium**—balancing self-care with acti
 ---
 
 ## Module 2: The Fog *(What Blocks Our View)*
-*(Deep Dive: [Foundational Understanding](GnosticUniversalism/README.md) & [Close Personal Revelation](TheClosePersonalNatureOfRevelation.md))*
+*(Deep Dive: [Foundational Understanding](GnosticUniversalism/README.md) & [Close Personal Revelation](GnosticUniversalism/Revelation.md))*
 
 If infinite potential and cooperative wisdom are available to everyone, why do we so often feel stuck, divided, or blind? It is because we are all born swimming in an invisible "water" (an omni-present reality)—what philosopher Ralph Barton Perry called the **Ego-Centric Predicament**.
 
