@@ -2,7 +2,7 @@
 
 > *"The most obvious, important realities are often the ones that are hardest to see and talk about."* — David Foster Wallace
 
-Perhaps as you have tried to create goals or improve yourself, you've fallen short, abandoned your goals and given up. Or perhaps after have accomplished something that wasn't planned you've added it to a goal or checklist so that you could mark it off as accomplished. It's frequently difficult to pair together the big dreams of **Infinite Potential**—the breathtaking reality of what you are capable of discovering, creating, and becoming—and how to systematically clear away the fog that keeps you from realizing those dreams. The day-to-day drudgery of everyday life, and/or the massive problems of what can apear to be a cold, cruel world that has come crashing down on you can make it hard to even want to get out of bed. But here you are, and together let's make the small steps that we can to build up the momentum that we need to overcome any challange.
+Perhaps as you have tried to create goals or improve yourself, you've fallen short, abandoned your plans, and given up. Or perhaps after accomplishing something unplanned, you've added it to a checklist just to mark it off. It is often difficult to pair the big dreams of **Infinite Potential**—the breathtaking reality of what you are capable of discovering, creating, and becoming—with a clear way to sweep away the fog that keeps you from realizing them. The day-to-day drudgery of routine, or the weight of a world that can feel cold, cruel, and unforgiving, can make it hard to even want to get out of bed. Yet here you are—and together, we can take the small, steady steps needed to build the momentum to overcome any challenge.
 
 ---
 
@@ -11,14 +11,14 @@ Perhaps as you have tried to create goals or improve yourself, you've fallen sho
 ### 1. The Endowment of Genius
 In ancient Greece, a *genius* was not an isolated smart person; it was the guiding spirit that inspired individuals and communities toward greatness. Across both science and sacred tradition, true breakthroughs—the *"Aha!"* moments of mathematics, art, and revelation—are rarely forced through brute memorization. Instead, they happen when we prepare the soil of our minds and enter into an active, two-way partnership with **Objective Truth** (whether you call that ultimate reality *The Universe*, *The It*, or *God*).
 
-Everything around you—from the physics inside a grain of sand to the architecture of human consciousness—is an invitation to learn, connect, and ascend. Your capacity to understand and create is not capped at a fixed number; it is ***Infinite***.  And there is a magic and a mystery to it that may always lay beyond our mortal understanding, but seeing that hidden beauty, getting glimpses of the magic and mystery, seeing the divine and godly -- this can lift and inspire you above and beyond what you see as your current limitations and challanges.
+Everything around you—from the physics inside a grain of sand to the architecture of human consciousness—is an invitation to learn, connect, and ascend. Your capacity to understand and create is not capped at a fixed number; it is ***Infinite***. While much of its magic and mystery may always lie beyond our mortal understanding, catching glimpses of that hidden beauty—seeing the divine and godly—can lift and inspire you far beyond what you currently see as your limitations and challenges.
 
 ### 2. Why Growth Feels Invisible at First (The Exponential Curve)
 If our potential is infinite, why does learning something new—or trying to change a habit—feel so frustrating? Why does it frequently feel like we're not getting anywhere? 
 
-One of the main reasons is that human intuition expects **linear results** or we have learned from experience another law that applies in many instances **the law of diminishing returns** which is that there is only so-much that can be aquired from some efforts.  The law of diminishing returns can be easily seen when, for example, mowing a lawn. You cut it in one direction, then may cut it in the other, to get it smoother. But not many would cut it a third time. Why? Because you’d say, “It isn’t worth it. I’ve gotten about all the smoothness I’m going to get. And more than that, cutting it the third time will take nearly as much time as it did the first.” It's easy to understand why it's temping to give up, when your not seeing results.
+One of the main reasons is that human intuition expects **linear results**, or relies on **the law of diminishing returns**—the experience that any given effort eventually hits a ceiling. You can see diminishing returns easily when mowing a lawn: you cut it in one direction, and maybe cut it perpendicular to get it smoother, but almost no one cuts it a third time. Why? Because you'd say, *"It isn't worth it. I've gotten about all the smoothness I'm going to get, and cutting it a third time will take nearly as much time as the first."* It is easy to understand why it is tempting to give up when you aren't seeing immediate results.
 
-But taking the extra time to shift from shallow memorization to deep, connected thinking and improving how you learn, your brain is busy wiring complex neural networks beneath the surface. Early on, your visible results actually lag behind what you would get from cheap shortcuts. Cognitive scientists call this the **Misinterpreted Effort Hypothesis**: learners feel the strain of deep thinking, see slow initial output, and assume they are failing and quit before the reach any breakthroughs.
+However, when you invest the extra effort to shift from shallow memorization to deep, connected thinking, your brain is busy wiring complex neural networks beneath the surface. When you take the extra time to improve how you learn. Early on, your visible output actually lags behind what you would get from cheap shortcuts. Cognitive scientists call this the **Misinterpreted Effort Hypothesis**: learners feel the strain of deep thinking, see slow initial results, assume they are failing, and quit right before they reach a breakthrough.
 
 <img src="exponentialgrowth.png" />
 *(Chart: Early effort builds invisible foundations below the linear line. Staying the course carries you past the inflection point into compounding growth.)*
@@ -38,7 +38,7 @@ True flourishing requires **Divine Equilibrium**—balancing self-care with acti
 ## Module 2: The Fog *(What Blocks Our View)*
 *(Deep Dive: [Foundational Understanding](GnosticUniversalism/README.md) & [Close Personal Revelation](TheClosePersonalNatureOfRevelation.md))*
 
-If infinite potential and cooperative wisdom are available to everyone, why do we so often feel stuck, divided, or blind? It is because we are all born swimming in an invisible "water"(an omni-present reality)—what philosopher Ralph Barton Perry called the **Ego-Centric Predicament**.
+If infinite potential and cooperative wisdom are available to everyone, why do we so often feel stuck, divided, or blind? It is because we are all born swimming in an invisible "water" (an omni-present reality)—what philosopher Ralph Barton Perry called the **Ego-Centric Predicament**.
 
 * **The "Soda Straw" Perspective:** Every experience you have ever had places *you* at the absolute center of the frame. Left unchecked, this hard-wired default setting creates an illusion of certainty.
 * **Cognitive Blind Spots:** Phenomena like the **Dunning-Kruger Effect**, **Confirmation Bias**, and Dr. Tasha Eurich’s **Introspection Illusion** mean that over 80% of us overestimate how well we know ourselves and our limits.
@@ -46,10 +46,10 @@ If infinite potential and cooperative wisdom are available to everyone, why do w
 
 ---
 
-## Module 3: The Vessel *(Building Order)*
+## Module 3: The Hearth *(Building Order)*
 *(Deep Dive: [The Tower I Am](TheTowerIAm.md))*
 
-You cannot bring order to complex ideas until you establish order in your daily life. **The Tower I Am** translates the seven days of Creation and the Kabbalistic Tree of Life (*Etz Chaim*) into an upward spiral for refining your mind and environment:
+As [Plutarch observed](https://topostext.org/work/250), the mind is not a vessel to be filled, but a fire to be kindled—and a fire needs a well-built hearth and dry wood to burn brightly. You cannot sustain complex, creative thought until you establish order in your daily life. **The Tower I Am** translates the seven days of Creation and the Kabbalistic Tree of Life (*Etz Chaim*) into an upward spiral for ordering your mind and environment:
 
 * **Bidirectional Ascent:** Combining top-down inspiration and principles (*Lightning Flash*) with bottom-up daily discipline (*Serpent Path*), balanced across three pillars: **Expansion** (creativity/mercy), **Restraint** (boundaries/focus), and **Equilibrium** (harmony).
 * **The 7 Creative Periods:**
